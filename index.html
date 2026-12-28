@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shrine Sandblast — PoE 2 Master at Arms Guide</title>
+  <style>
+    :root {
+      --bg: #0f0c09;
+      --panel: #181410;
+      --panel-2: #201a14;
+      --border: #3a2f22;
+      --gold: #dfb15b;
+      --gold-dim: #a8823c;
+      --crimson: #d96b59;
+      --jade: #6fa07a;
+      --text: #efe8db;
+      --muted: #a69a87;
+      --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.55; overflow-x: hidden; }
+    a { color: var(--gold); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--mono); font-size: 0.92em; background: #261f17; padding: 2px 6px; border-radius: 4px; color: #f3d08b; overflow-wrap: anywhere; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(15, 12, 9, 0.94); border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .topbar-inner {
+      max-width: 1120px; margin: 0 auto; padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { font-weight: 700; letter-spacing: 0.02em; color: var(--gold); }
+    .brand span { color: var(--muted); font-weight: 400; font-size: 0.88em; margin-left: 8px; }
+    .nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.88rem; }
+    .nav a { color: var(--muted); }
+    .nav a:hover { color: var(--text); text-decoration: none; }
+
+    .hero {
+      background: radial-gradient(circle at 20% 20%, rgba(223, 177, 91, 0.14), transparent 45%),
+                  radial-gradient(circle at 80% 30%, rgba(217, 107, 89, 0.12), transparent 42%),
+                  #14100c;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-inner {
+      max-width: 1120px; margin: 0 auto; padding: 48px 18px 40px;
+      display: grid; grid-template-columns: 1.5fr 1fr; gap: 28px; align-items: center;
+    }
+    .kicker { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--gold); margin-bottom: 10px; }
+    h1 { font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.08; margin: 0 0 14px; }
+    .lead { color: #d5cbb9; font-size: 1.02rem; margin: 0 0 22px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-block; padding: 10px 16px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      font-size: 0.9rem; font-weight: 600;
+    }
+    .btn-primary { background: var(--gold); color: #16120c; border-color: var(--gold); }
+    .btn:hover { text-decoration: none; opacity: 0.92; }
+
+    .ledger {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 18px;
+    }
+    .ledger-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); margin-bottom: 12px; }
+    .ledger-row {
+      display: flex; justify-content: space-between; gap: 10px;
+      padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.9rem;
+    }
+    .ledger-row:last-child { border-bottom: none; }
+    .ledger-row span { color: var(--muted); }
+    .accent { color: var(--gold); }
+
+    main { max-width: 1120px; margin: 0 auto; padding: 28px 18px 64px; }
+    section { margin-bottom: 42px; min-width: 0; }
+    .sec-num { font-family: var(--mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold-dim); margin-bottom: 6px; }
+    h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); margin: 0 0 14px; }
+    h3 { font-size: 1.12rem; margin: 20px 0 10px; color: #f1dfb8; }
+    p, li { overflow-wrap: anywhere; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; min-width: 0;
+    }
+    .card.core { border-color: var(--gold-dim); background: linear-gradient(180deg, rgba(223,177,91,0.06), var(--panel)); }
+    .card-title { font-weight: 700; color: var(--gold); margin-bottom: 6px; font-size: 1rem; }
+    .card-sub { color: var(--muted); font-size: 0.82rem; margin-bottom: 10px; }
+
+    .note {
+      background: #1d1711; border-left: 3px solid var(--gold); border-radius: 4px;
+      padding: 12px 14px; margin: 14px 0; font-size: 0.94rem;
+    }
+    .note.warn { border-left-color: var(--crimson); background: #211614; }
+
+    .gem-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+    .gem {
+      font-size: 0.83rem; padding: 5px 10px; border-radius: 5px;
+      border: 1px solid var(--border); background: var(--panel-2);
+    }
+    .gem.main { border-color: var(--gold); color: #f5dda3; font-weight: 600; }
+    .gem.r { border-color: #a94c3e; color: #f0b1a7; }
+    .gem.g { border-color: #4d8058; color: #b5dec0; }
+    .gem.b { border-color: #4d6fa1; color: #b5ccee; }
+
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; background: var(--panel); font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: top; }
+    th { background: var(--panel-2); color: var(--gold); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .trade-link { display: inline-block; padding: 4px 10px; border-radius: 4px; border: 1px solid var(--gold-dim); font-size: 0.8rem; white-space: nowrap; }
+    .price { font-family: var(--mono); color: #f3d08b; white-space: nowrap; }
+
+    .checklist { display: flex; flex-direction: column; gap: 8px; }
+    .chk-row {
+      display: flex; gap: 10px; align-items: flex-start;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; cursor: pointer;
+    }
+    .chk-row.done { border-color: var(--jade); opacity: 0.78; }
+    .chk-row input { margin-top: 4px; accent-color: var(--gold); }
+
+    footer { border-top: 1px solid var(--border); padding: 22px 18px; text-align: center; color: var(--muted); font-size: 0.84rem; }
+
+    @media (max-width: 820px) {
+      .hero-inner, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .nav { display: none; }
+      .hero-inner { padding: 32px 16px 28px; }
+      main { padding: 22px 16px 48px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">Shrine Sandblast <span>PoE 2 · Master at Arms</span></div>
+    <nav class="nav">
+      <a href="#core">Механика</a>
+      <a href="#sets">3 Weapon Sets</a>
+      <a href="#shrines">Алтари</a>
+      <a href="#gems">Камни</a>
+      <a href="#gear">Шмот и Trade 2</a>
+      <a href="#budgets">Бюджеты</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="kicker">Дуэлянт → Мастер оружия (Master at Arms) · Гибрид 1.0</div>
+      <h1>Shrine Sandblast:<br/>алтари + буря 50 сек</h1>
+      <p class="lead">
+        Отдельная гибридная сборка, соединяющая автобомбер <strong>Sandblast / Песчаный залп</strong>
+        и постоянные баффы алтарей через <strong>The Hammer of Faith / Молот веры</strong>.
+        Длительность (<code>Skill Effect Duration</code>) одновременно держит песчаный диск ~45–50 секунд
+        и растягивает эффекты алтарей по всей карте.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#sets">Настройка 3 сетов ↗</a>
+        <a class="btn" href="#gear">Шмот и Trade 2</a>
+        <a class="btn" href="#budgets">Бюджеты</a>
+      </div>
+    </div>
+
+    <aside class="ledger">
+      <div class="ledger-title">Паспорт сборки</div>
+      <div class="ledger-row"><span>Класс / Восхождение</span><strong>Duelist → Master at Arms</strong></div>
+      <div class="ledger-row"><span>Ядро алтарей</span><strong class="accent">The Hammer of Faith</strong></div>
+      <div class="ledger-row"><span>Ядро бури</span><strong class="accent">Zerphi’s Infamy (~2–4 div)</strong></div>
+      <div class="ledger-row"><span>Длительность бури</span><strong>~45–50 секунд</strong></div>
+      <div class="ledger-row"><span>Старт / Комфорт / Убер</span><strong class="accent">15–25 / 60–110 / 220+ div</strong></div>
+      <div class="ledger-row"><span>Переход</span><strong>С 65–75+ уровня</strong></div>
+    </aside>
+  </div>
+</section>
+
+<main>
+  <section id="core">
+    <div class="sec-num">01 / Как работает гибрид</div>
+    <h2>Почему <code>Shrines</code> + <code>Sandblast</code> хорошо стыкуются</h2>
+    <p>
+      В обоих билдах главный множитель комфорта — <strong>Skill Effect Duration / Длительность эффектов умений</strong>.
+      Обычно для <strong>The Hammer of Faith / Молот веры</strong> приходится жертвовать щитом на постоянку, но
+      восхождение <strong>Master at Arms / Мастер оружия</strong> с нодом <strong>Manifold Master / Многоликий мастер</strong>
+      даёт <strong>3 Weapon Sets / Набора оружия</strong>: щит <strong>Svalinn / Свалинн</strong> остаётся в боевом сете,
+      а двуручная булава живёт во втором сете для разгона и прока баффов алтарей.
+    </p>
+    <div class="note">
+      <strong>Обязательно ли <code>Atalui’s Bloodletting / Кровопускание Аталуи</code> (~29–36+ div)?</strong>
+      Нет. Для запуска гибрида нужен только <strong>Zerphi’s Infamy / Бесславие Зерфи</strong> (~2–4 div).
+      На старте в <code>Eviscerate / Потрошение</code> ставится бесплатный <strong>Lifetap / Жизнеотвод</strong>.
+    </div>
+  </section>
+
+  <section id="sets">
+    <div class="sec-num">02 / 3 Weapon Sets (Manifold Master)</div>
+    <h2>Распределение оружия и умений по сетам</h2>
+    <div class="grid-3">
+      <div class="card core">
+        <div class="card-title">Set 1 · Зачистка и сейв</div>
+        <div class="card-sub">Одноручное оружие + <strong>Svalinn / Свалинн</strong></div>
+        <p>Основной беговой сет. Здесь держится <strong>Sandblast / Песчаный залп</strong> и работает Lucky Block от <code>Svalinn / Свалинн</code>.</p>
+      </div>
+      <div class="card core">
+        <div class="card-title">Set 2 · Генератор алтарей</div>
+        <div class="card-sub"><strong>The Hammer of Faith / Молот веры</strong> (2H Mace)</div>
+        <p>Каждые 10 секунд даёт случайный не-уронный бафф алтаря на 20 секунд. Сюда привязываем <strong>Warcry / Боевой клич</strong> и <strong>Engage / Вступление в бой</strong>.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Set 3 · Соло-таргет</div>
+        <div class="card-sub">Сильная пушка под <strong>Eviscerate / Потрошение</strong></div>
+        <p>Набор для долива <code>Glory</code> через оплату здоровьем и добивания боссов / плотных рарников.</p>
+      </div>
+    </div>
+    <div class="note warn">
+      <strong>Важно:</strong> пока персонаж держит <code>The Hammer of Faith / Молот веры</code> в Set 2, щит <code>Svalinn</code> не работает.
+      Поэтому Set 2 используется для <strong>переключаемого разгона и обновления алтаря</strong>, а бегаем и танкуем урон в <strong>Set 1</strong>.
+    </div>
+  </section>
+
+  <section id="shrines">
+    <div class="sec-num">03 / Эффекты алтарей и Атлас</div>
+    <h2>Какие алтари усиливают Sandblast больше всего</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Алтарь (EN / RU)</th><th>Эффект</th><th>Польза для билда</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Acceleration Shrine / Алтарь ускорения</strong></td><td>+60% Skill Speed, +40% Movement Speed</td><td>Максимальная скорость зачистки карт и разгона комбо</td></tr>
+          <tr><td><strong>Diamond Shrine / Алтарь алмаза</strong></td><td>100% шанс критического удара</td><td>Резкий скачок урона <code>Sandblast</code> и <code>Eviscerate</code></td></tr>
+          <tr><td><strong>Massive / Enduring Shrine / Алтарь мощи и стойкости</strong></td><td>+50% Max Life, +100% Global Defences</td><td>Компенсирует отсутствие щита в момент свапа на 2H булаву</td></tr>
+          <tr><td><strong>Enlightening Shrine / Алтарь просветления</strong></td><td>+100% Experience Gain</td><td>Ускоренная прокачка с 65 до 90+ уровня</td></tr>
+          <tr><td><strong>Seeking Shrine / Алтарь поиска</strong></td><td>+100% Item Rarity</td><td>Буст дропа на картах T15</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:12px">
+      В эндгейме на дереве Атласа добираем ноды на алтари (<code>Curious Spirits</code>, <code>Fabled Showdown</code>),
+      а в инвентаре держим <strong>Omen of Answered Prayers / Предзнаменование отвеченных молитв</strong> (дополнительный эффект при активации алтаря).
+      Нежелательный бафф всегда можно снять ПКМ по иконке в левом верхнем углу.
+    </p>
+  </section>
+
+  <section id="gems">
+    <div class="sec-num">04 / Связки камней (EN / RU)</div>
+    <h2>Финальные связки умений</h2>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-title">Set 1 — Основной автобомбер</div>
+      <div class="gem-bar">
+        <span class="gem main">Sandblast / Песчаный залп</span>
+        <span class="gem r">Zerphi’s Infamy / Бесславие Зерфи</span>
+        <span class="gem b">Magnified Effect / Усиленный эффект</span>
+        <span class="gem b">Prolonged Duration II / Продлённая длительность II</span>
+        <span class="gem r">Brutality / Жестокость</span>
+        <span class="gem g">Close Combat / Ближний бой</span>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-title">Set 2 / Set 3 — Алтарь, Glory и боссы</div>
+      <div class="gem-bar">
+        <span class="gem main">Engage / Вступление в бой</span>
+        <span class="gem r">Lifetap / Жизнеотвод</span>
+        <span class="gem g">Martial Tempo / Боевой темп</span>
+        <span class="gem main">Eviscerate / Потрошение</span>
+        <span class="gem r">Atalui’s Bloodletting / Кровопускание Аталуи (апгрейд)</span>
+        <span class="gem r">Heft / Тяжесть</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Баффы и защита (Spirit / Дух)</div>
+      <div class="gem-bar">
+        <span class="gem main">Warcry / Боевой клич</span>
+        <span class="gem main">Shock &amp; Awe / Шок и трепет</span>
+        <span class="gem b">Prolonged Duration II / Продлённая длительность II</span>
+        <span class="gem main">Blasphemy / Богохульство</span>
+        <span class="gem b">Repulsion / Отталкивание</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="gear">
+    <div class="sec-num">05 / Экипировка и Trade 2</div>
+    <h2>Ключевые предметы и прямые ссылки</h2>
+    <div class="grid-2">
+      <article class="card core">
+        <div class="card-title">The Hammer of Faith / Молот веры</div>
+        <div class="card-sub">Unique Two-Handed Mace · Ядро алтарей (Set 2)</div>
+        <p>Даёт случайный не-уронный бафф алтаря на 20 сек каждые 10 сек.</p>
+        <a class="trade-link" href="https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22The%20Hammer%20of%20Faith%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" target="_blank" rel="noopener">Trade 2 ↗</a>
+      </article>
+      <article class="card core">
+        <div class="card-title">Zerphi’s Infamy / Бесславие Зерфи</div>
+        <div class="card-sub">Lineage Support Gem · ~2–4 div</div>
+        <p>Режет цену <code>Sandblast</code> до 50 Glory и возвращает Glory за умения, оплаченные здоровьем.</p>
+        <a class="trade-link" href="https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Zerphi%27s%20Infamy%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" target="_blank" rel="noopener">Trade 2 ↗</a>
+      </article>
+      <article class="card">
+        <div class="card-title">Svalinn / Свалинн</div>
+        <div class="card-sub">Crucible Tower Shield / Башенный щит горнила</div>
+        <p>Lucky Block и снижение урона от заблокированных ударов в Set 1.</p>
+        <a class="trade-link" href="https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Svalinn%22%2C%22type%22%3A%22Crucible%20Tower%20Shield%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" target="_blank" rel="noopener">Trade 2 ↗</a>
+      </article>
+      <article class="card">
+        <div class="card-title">Morior Invictus / Мориор Инвиктус</div>
+        <div class="card-sub">Grand Regalia / Великие регалии</div>
+        <p>Топовая броня под HP, резисты и Spirit. На хай-энде дополняется шлемом с модом <strong>Vampiric Shrine</strong>.</p>
+        <a class="trade-link" href="https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Morior%20Invictus%22%2C%22type%22%3A%22Grand%20Regalia%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" target="_blank" rel="noopener">Trade 2 ↗</a>
+      </article>
+    </div>
+    <p style="margin-top:12px">
+      В перчатки обязательно ставим <strong>Rune of Renown / Руна славы</strong> (+50% генерации Glory),
+      на редких слотах приоритет: <strong>Max Life, Resistances 75/75/75 + Chaos, +2 Melee Skills, Attack Speed, 30–35% MS</strong>,
+      на самоцветах — <strong>Skill Effect Duration</strong> и <strong>Area of Effect</strong>.
+    </p>
+  </section>
+
+  <section id="budgets">
+    <div class="sec-num">06 / Бюджеты</div>
+    <h2>Ориентиры сборки (Conquerors of Wraeclast)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Этап</th><th>Бюджет</th><th>Что берём</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Старт (65+ ур.)</strong></td><td class="price">15 – 25 div</td><td><code>Zerphi’s Infamy / Бесславие Зерфи</code>, <code>The Hammer of Faith / Молот веры</code>, <code>Rune of Renown / Руна славы</code>, <code>Lifetap / Жизнеотвод</code>, дешёвый <code>Svalinn / Свалинн</code></td></tr>
+          <tr><td><strong>Комфорт T15 8-mod</strong></td><td class="price">60 – 110 div</td><td><code>Morior Invictus / Мориор Инвиктус</code>, перчатки +2 Melee + AS, сильный <code>Svalinn</code>, самоцветы Duration/AoE</td></tr>
+          <tr><td><strong>Убер / Максимум</strong></td><td class="price">220+ div</td><td><code>Atalui’s Bloodletting / Кровопускание Аталуи</code> (~29–36+ div), <code>Headhunter / Охотник за головами</code>, шлем с Vampiric Shrine</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="checklist">
+    <div class="sec-num">07 / Чеклист готовности</div>
+    <h2>Проверка перед выходом на T15</h2>
+    <div class="checklist" id="chk"></div>
+  </section>
+</main>
+
+<footer>Shrine Sandblast · Master at Arms · Path of Exile 2 (Conquerors of Wraeclast 1.0)</footer>
+
+<script>
+  const ITEMS = [
+    'Взято восхождение Master at Arms и нод Manifold Master (3 Weapon Sets)',
+    'В Set 1 стоит Sandblast / Песчаный залп + щит Svalinn / Свалинн',
+    'В Set 2 стоит The Hammer of Faith / Молот веры (2H Mace) для прока алтарей',
+    'В Sandblast вставлен Zerphi’s Infamy / Бесславие Зерфи',
+    'В перчатки вставлена Rune of Renown / Руна славы (+50% Glory)',
+    'Engage и Eviscerate переведены на оплату здоровьем (Lifetap / Atalui’s Bloodletting)',
+    'Закрыты резисты 75/75/75 + Chaos и минимум 3 500 HP'
+  ];
+  const KEY = 'poe2_shrine_sandblast_v1';
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+  const el = document.getElementById('chk');
+  function draw() {
+    el.innerHTML = ITEMS.map((t, i) => `<label class="chk-row ${state[i] ? 'done' : ''}"><input type="checkbox" data-i="${i}" ${state[i] ? 'checked' : ''}/><span>${t}</span></label>`).join('');
+    el.querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => {
+      state[inp.dataset.i] = inp.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+      draw();
+    }));
+  }
+  draw();
+</script>
+</body>
+</html>
